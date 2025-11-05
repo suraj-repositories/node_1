@@ -5,13 +5,11 @@ import process from 'node:process';
 const stripe = new Stripe(process.env.STRIPE_KEY);
 
 const PaymentController = {
-    // Create embedded checkout session
     async create_payment(req, res, next) {
         try {
             const YOUR_DOMAIN = "http://localhost:3000";
             const { amount = 40, currency = 'usd', product_name = 'Sample Product' } = req.body;
 
-            // Create Checkout Session
             const session = await stripe.checkout.sessions.create({
                 ui_mode: 'embedded',
                 payment_method_types: ['card'],
@@ -22,7 +20,7 @@ const PaymentController = {
                             product_data: {
                                 name: product_name,
                             },
-                            unit_amount: amount * 100, // convert to cents
+                            unit_amount: amount * 100,
                         },
                         quantity: 1,
                     },
@@ -31,7 +29,6 @@ const PaymentController = {
                 return_url: `${YOUR_DOMAIN}/api/v1/payment/success?session_id={CHECKOUT_SESSION_ID}`,
             });
 
-            // Respond with client secret for embedding on frontend
             res.status(200).send({ clientSecret: session.client_secret });
         } catch (error) {
             console.error('Stripe Error:', error);
@@ -39,7 +36,6 @@ const PaymentController = {
         }
     },
 
-    // Success endpoint — called after Stripe redirect
     async success(req, res, next) {
         try {
             const sessionId = req.query.session_id;
@@ -57,7 +53,6 @@ const PaymentController = {
         }
     },
 
-    // Check session payment status
     async session_status(req, res, next) {
         try {
             const sessionId = req.query.session_id;
@@ -81,6 +76,15 @@ const PaymentController = {
         console.log('Payment cancelled:', req.body);
         return res.status(200).send('Payment cancelled.');
     },
+
+
+    async checkout(req, res, next) {
+        const data = {
+            title: 'My Awesome App',
+            user: 'Guest'
+        };
+        res.render('index', data);
+    }
 };
 
 export default PaymentController;

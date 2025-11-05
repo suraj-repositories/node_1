@@ -6,9 +6,10 @@ const { authenticationVerifier, accessLevelVerifier, isAdminVerifier } = verifie
 
 const router = express.Router();
 
-router.post('/', accessLevelVerifier, PaymentController.create_payment);
+router.post('/', accessLevelVerifier, PaymentController.create_payment); 
 router.get('/success', PaymentController.success);
 router.get('/session-status', PaymentController.session_status);
 router.get('/cancel', PaymentController.cancel);
+router.get('/checkout', PaymentController.checkout);
 
 export default router;
